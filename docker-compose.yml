@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: chronicle-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: chronicle_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - chronicle-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: chronicle-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - chronicle-network
+
+  backend:
+    build: ./backend
+    container_name: chronicle-backend
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/chronicle_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - chronicle-network
+
+  frontend:
+    build: ./frontend
+    container_name: chronicle-frontend
+    ports:
+      - "8083:80"
+    depends_on:
+      - backend
+    networks:
+      - chronicle-network
+
+volumes:
+  pgdata:
+
+networks:
+  chronicle-network:
+    driver: bridge
+
+# minor tweak: update verification rules and configs
+
+# minor tweak: update verification rules and configs at 8392
+
+# minor tweak: update verification rules and configs at 4639
